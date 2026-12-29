@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Turnos Allimite</title>
+<meta name="claude:search" content="Lista de turnos en vivo para escalar en cuatro paredes, en español. Cada persona escribe su nombre, toca una pared y entra en la fila; se ve quién está subiendo, quién sigue y quién ya subió hoy. Cuatro paredes de colores con presas y un escalador. También: fila, cola, sign-up sheet, climbing queue.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Gloock&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1d1016);--ink:light-dark(#2b1019,#fbeaf0);--soft:light-dark(#74525e,#cda9b6);--card:light-dark(#fdf1f5,#2c1922);--line:light-dark(#efd9e1,#4a2c38);--rail:light-dark(#d1396a,#7d1c3e);--deep:light-dark(#b32354,#ff9dbd);--pist:light-dark(#dcefc0,#33431f);
+--w1:light-dark(#cc3466,#a32650);--w2:light-dark(#2c6da6,#245a89);--w3:light-dark(#b8570f,#96470c);--w4:light-dark(#47792a,#3b6523)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Gloock,Georgia,serif;font-weight:400;line-height:1.08;margin:0}p{margin:0}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer;background:none;border:0;padding:0}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.pill{min-height:44px;padding:0 18px;border:1.5px solid currentColor;border-radius:22px;font-weight:600;font-size:15px}
+.pill.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+input,select{width:100%;min-height:48px;border:1.5px solid var(--soft);border-radius:12px;background:var(--bg);color:var(--ink);padding:8px 14px;font-size:16px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--rail);color:#fff;padding:26px 18px 24px}
+.in{max-width:1240px;margin:auto}
+header h1{font-size:clamp(34px,6vw,50px)}#day{margin-top:4px;font-weight:500}
+#add{background:var(--bg);color:var(--ink);border-radius:20px;padding:16px;margin-top:18px}
+#add label{display:block;font-weight:600;margin-bottom:6px}
+.pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+.pick button{background:var(--c);color:#fff;border-radius:14px;min-height:60px;padding:8px 14px;text-align:start;font-weight:700;line-height:1.25}
+.pick span{display:block;font-weight:500;font-size:14px}
+@media(min-width:860px){header{padding:32px 32px 28px}#add{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:0 16px;align-items:end}.pick{grid-template-columns:repeat(4,minmax(0,1fr));margin:0}#who{min-height:60px}}
+#msg{background:var(--pist);padding:12px 18px;font-weight:500}
+</style>
+<header><div class="in">
+<h1>Turnos Allimite</h1><p id="day">Hoy</p>
+<form id="add" autocomplete="off"><div><label for="who">Escribe tu nombre y toca una pared</label><input id="who" maxlength="40" placeholder="Nombre" autocapitalize="words" enterkeyhint="done"></div><div class="pick" id="pick"></div></form>
+</div></header>
+<p id="msg" role="status" hidden></p>
+<style>
+main{padding:22px 18px 110px}
+#walls{display:grid;gap:20px;max-width:1240px;margin:auto}
+@media(min-width:620px){#walls{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}}@media(min-width:1000px){main{padding:28px 32px 110px}#walls{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.wall{background:var(--card);border-radius:22px;overflow:hidden}
+.top{position:relative;background:var(--c);color:#fff;padding:18px;min-height:184px;display:flex;flex-direction:column;align-items:flex-start}
+.top svg{position:absolute;inset:0 0 0 auto;height:100%;width:170px}
+.top>:not(svg){position:relative;max-width:calc(100% - 92px)}
+.top>button:not(.pill){text-align:start;margin-bottom:12px}
+.top p{font-size:15px;font-weight:500;margin-top:10px}
+.top b{font-size:23px;line-height:1.15;overflow-wrap:anywhere;text-align:start;font-weight:700}
+.top .pill{background:#fff;color:#2b1019;border-color:#fff;margin-top:auto}
+.wall ol{list-style:none;margin:0;padding:8px 14px 4px;position:relative}
+.wall li button{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;min-height:50px;text-align:start;position:relative}
+.wall li i{width:30px;height:30px;border-radius:50%;border:2.5px solid var(--c);background:var(--card);display:grid;place-items:center;font-style:normal;font-weight:700;font-size:14px}
+.wall li:not(:last-child) button::before{content:"";position:absolute;left:14px;top:50%;height:100%;border-left:2.5px solid var(--c)}
+.wall li i{position:relative;z-index:1}.wall li span{overflow-wrap:anywhere;font-weight:500}.wall small{font-size:14px;color:var(--soft)}
+.foot{padding:8px 16px 16px;color:var(--soft);font-size:14px;overflow-wrap:anywhere}
+dialog{border:0;border-radius:22px;background:var(--bg);color:var(--ink);padding:22px;width:min(420px,calc(100vw - 28px))}dialog::backdrop{background:#2b1019a0}
+dialog h2{font-size:24px}dialog label{display:block;margin:14px 0 4px;font-weight:600;font-size:15px}.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+#toast{position:fixed;z-index:9;left:50%;transform:translateX(-50%);bottom:24px;background:#2b1019;color:#fff;border-radius:14px;padding:6px 8px 6px 18px;display:flex;gap:10px;align-items:center;width:max-content;max-width:92vw;min-height:52px}#toast button{min-height:44px;padding:0 12px;font-weight:700;color:#ffb3cb}
+</style>
+<main><div id="walls"></div></main>
+<dialog id="dlg"><form id="frm"><h2>Cambiar turno</h2><label for="en">Nombre</label><input id="en" maxlength="40"><label for="ep">Pared</label><select id="ep"><option value="1">Pared 1</option><option value="2">Pared 2</option><option value="3">Pared 3</option><option value="4">Pared 4</option></select>
+<div class="row"><button class="pill on">Guardar</button><button class="pill" type="button" data-x="last">Pasar al final</button><button class="pill" type="button" data-x="del">Quitar</button><button class="pill" type="button" data-x="no">Cancelar</button></div></form></dialog>
+<div id="toast" role="status" hidden></div>
+<script>
+// Dirección de la Realtime Database de Firebase. Es lo único que hay que poner
+// para que la página guarde los turnos de todos fuera de Claude.
+const FIREBASE_URL = '';
+{
+const $=i=>document.getElementById(i),E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const p2=n=>String(n).padStart(2,'0'),today=()=>{const d=new Date();return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())};
+const W=[1,2,3,4],nid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+let S={},day=today(),store=null,ready=false,spec=null,stop=null,tt,tm;
+
+// Cada turno: n nombre, p pared, t hora en que se anotó, f hora en que terminó (si terminó)
+const ok=v=>v&&typeof v.n==='string'&&W.includes(v.p)&&typeof v.t==='number';
+const all=p=>Object.entries(S).filter(([,v])=>ok(v)&&v.p===p).map(([id,v])=>({id,...v}));
+const line=p=>all(p).filter(v=>!v.f).sort((a,b)=>a.t-b.t||(a.id<b.id?-1:1));
+const past=p=>all(p).filter(v=>v.f).sort((a,b)=>a.f-b.f);
+
+function firebase(url){const base=url.replace(/\/+$/,'')+'/turnos/';
+ const call=async(path,method,body)=>{const r=await fetch(base+path+'.json',{method,body:body&&JSON.stringify(body)});if(!r.ok)throw Error(r.status)};
+ return{watch(d,cb,bad){const es=new EventSource(base+d+'.json');let cur={};
+  const on=merge=>e=>{const{path,data}=JSON.parse(e.data),k=path.split('/').filter(Boolean);
+   if(!k.length)cur=merge?{...cur,...data}:data||{};
+   else if(k.length===1){if(data===null)delete cur[k[0]];else cur[k[0]]=merge?{...cur[k[0]],...data}:data}
+   else{const o={...cur[k[0]]};if(data===null)delete o[k[1]];else o[k[1]]=data;cur[k[0]]=o}
+   for(const i in cur)if(cur[i]===null)delete cur[i];cb({...cur})};
+  es.addEventListener('put',on(false));es.addEventListener('patch',on(true));es.addEventListener('cancel',bad);es.onerror=bad;return()=>es.close()},
+  put:(d,id,v,fresh)=>call(d+'/'+id,'PUT',fresh?{...v,t:{'.sv':'timestamp'}}:v),del:(d,id)=>call(d+'/'+id,'DELETE')}}
+function claudeDb(db){return{watch:(d,cb,bad)=>db.collection('turnos').where('d','==',d).onSnapshot(s=>cb(Object.fromEntries(s.docs.map(x=>[x.id,x.data()]))),bad),
+ put:(d,id,v)=>db.doc('turnos/'+id).set({...v,d}),del:(d,id)=>db.doc('turnos/'+id).delete()}}
+
+const say=t=>{$('msg').textContent=t;$('msg').hidden=!t};
+function toast(t,fn){const e=$('toast');e.textContent=t;if(fn){const b=document.createElement('button');b.textContent='Deshacer';b.onclick=()=>{e.hidden=true;fn()};e.append(b)}e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>e.hidden=true,6000)}
+async function save(id,v,fresh){if(!store||!ready){toast('Todavía no hay conexión con la lista. Inténtalo en unos segundos.');return false}
+ const old=S[id];if(v)S={...S,[id]:v};else{S={...S};delete S[id]}render();
+ try{await(v?store.put(day,id,v,fresh):store.del(day,id));return true}
+ catch{S={...S};if(old)S[id]=old;else delete S[id];render();toast('No se guardó. Revisa tu conexión e inténtalo de nuevo.');return false}}
+const plain=({n,p,t,f})=>f?{n,p,t,f}:{n,p,t};
+
+const HOLDS=[[[30,24],[72,46],[128,26],[52,92],[110,84],[146,120],[34,150],[92,140],[134,168]],[[44,30],[100,20],[142,58],[28,78],[84,72],[120,108],[50,126],[148,150],[86,166]],[[64,22],[120,40],[32,56],[96,80],[146,92],[44,112],[112,134],[68,158],[140,22]],[[36,38],[88,34],[140,40],[62,74],[118,70],[30,116],[90,112],[144,134],[56,164]]];
+const pic=(p,busy)=>`<svg viewBox="0 0 170 190" preserveAspectRatio="xMaxYMid slice" aria-hidden="true"><path d="M70 0h100v190H26l30-62-22-52z" fill="#fff" opacity=".13"/><path d="M118 0h52v190h-40l16-70-34-46z" fill="#000" opacity=".12"/>${HOLDS[p-1].filter(([x])=>x>60).map(([x,y],i)=>`<path transform="translate(${x} ${y}) rotate(${i*47}) scale(1.15)" d="M-8-2q2-7 9-5t7 7q-2 7-9 6t-7-8z" fill="${i%2?'#ffe08a':'#fff'}" opacity=".9"/>`).join('')}${busy?'<path d="M122 0v82" stroke="#fff" stroke-width="2.5"/><g fill="none" stroke="#2b1019" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"><path d="M120 74l2 28" stroke-width="14"/><path d="M118 74l-16-8 2-20M125 73l14-12-2-16M118 104l-16 10 6 20M125 104l14 14-6 20"/></g><circle cx="121" cy="56" r="9.5" fill="#2b1019"/><path d="M111 54a10 10 0 0 1 20 0z" fill="#ffe08a"/><path d="M114 98h15" stroke="#ffe08a" stroke-width="4"/>':''}</svg>`;
+
+function render(){const a=document.activeElement?.id;
+ $('day').textContent=new Date().toLocaleDateString('es-DO',{weekday:'long',day:'numeric',month:'long'}).replace(/^./,c=>c.toUpperCase());
+ $('pick').innerHTML=W.map(p=>{const n=line(p).length;return`<button type="button" id="p${p}" data-p="${p}" style="--c:var(--w${p})">Pared ${p}<span>${!ready?'Conectando':n?n+(n===1?' persona':' personas'):'Libre'}</span></button>`}).join('');
+ $('walls').innerHTML=W.map(p=>{const[now,...q]=line(p),done=past(p);return`<section class="wall" style="--c:var(--w${p})" aria-label="Pared ${p}"><div class="top">${pic(p,now)}<h2 style="font-size:28px">Pared ${p}</h2><p>${now?'Subiendo ahora':ready?'Libre para subir':'Conectando'}</p>${now?`<button id="e${E(now.id)}" data-e="${E(now.id)}" aria-label="Cambiar turno de ${E(now.n)}"><b>${E(now.n)}</b></button><button class="pill" id="f${p}" data-f="${E(now.id)}">Ya bajó</button>`:''}</div>
+ ${q.length?`<ol>${q.map((v,i)=>`<li><button id="e${E(v.id)}" data-e="${E(v.id)}" aria-label="Cambiar turno de ${E(v.n)}"><i>${i+1}</i><span>${E(v.n)}</span><small>${i?'':'Sigue'}</small></button></li>`).join('')}</ol>`:''}
+ <p class="foot">${q.length?'':now?'Nadie más en la fila. ':ready?'Anótate y subes de una vez. ':''}${done.length?'Ya subieron hoy: '+done.map(v=>E(v.n)).join(', '):''}</p></section>`}).join('');
+ if(a&&document.activeElement?.id!==a)$(a)?.focus({preventScroll:true})}
+
+$('add').addEventListener('submit',e=>{e.preventDefault();$('who').blur();if($('who').value.trim())toast('Ahora toca la pared en la que quieres subir.')});
+$('pick').addEventListener('click',async e=>{const b=e.target.closest('[data-p]');if(!b)return;const p=+b.dataset.p,i=$('who'),n=i.value.trim().replace(/\s+/g,' ');
+ if(!n){i.focus();toast('Escribe tu nombre primero.');return}
+ if(line(p).some(v=>v.n.toLowerCase()===n.toLowerCase())){toast(n+' ya está en la fila de la Pared '+p+'.');return}
+ const k=line(p).length,id=nid(),last=Math.max(0,...all(p).map(v=>v.t));i.value='';
+ if(await save(id,{n,p,t:Math.max(Date.now(),last+1)},true))toast(k?`${n}: turno ${k} en la Pared ${p}.`:`${n}, te toca en la Pared ${p}.`,()=>save(id,null));else if(!i.value)i.value=n});
+$('walls').addEventListener('click',async e=>{const f=e.target.closest('[data-f]'),b=e.target.closest('[data-e]');
+ if(f){const id=f.dataset.f,v=S[id];if(!v)return;const nx=line(v.p)[1];if(await save(id,{...plain(v),f:Date.now()}))toast(nx?'Le toca a '+nx.n+'.':'Pared '+v.p+' libre.',()=>save(id,plain(v)))}
+ else if(b)edit(b.dataset.e)});
+function edit(id,d){const v=S[id];if(!v&&!d)return;spec=id;$('en').value=d?.n??v.n;$('ep').value=d?.p??v.p;$('dlg').showModal()}
+const gone=()=>{$('dlg').close();toast('Ese turno ya no está en la lista.')};
+$('frm').addEventListener('submit',e=>{e.preventDefault();const v=S[spec],n=$('en').value.trim(),p=+$('ep').value;if(!v)return gone();if(!n){$('en').focus();return}$('dlg').close();
+ if(p!==v.p)save(spec,{n,p,t:Date.now()},true);else if(n!==v.n)save(spec,{...plain(v),n})});
+$('frm').addEventListener('click',async e=>{const x=e.target.dataset.x;if(!x)return;const id=spec,v=S[id];if(x==='no'){$('dlg').close();return}if(!v)return gone();$('dlg').close();
+ if(x==='last'){if(await save(id,{n:v.n,p:v.p,t:Date.now()},true))toast(v.n+' pasó al final de la fila.',()=>save(id,plain(v)))}
+ else if(await save(id,null))toast(v.n+' salió de la fila.',()=>save(id,plain(v)))});
+
+function watch(){stop?.();ready=false;S={};clearTimeout(tm);tm=setTimeout(()=>{if(!ready)say('No se ha podido conectar con la lista de turnos. Revisa tu internet.')},10000);
+ stop=store.watch(day,s=>{ready=true;clearTimeout(tm);say('');S=s;render()},()=>say('Se perdió la conexión. Los turnos que ves pueden no estar al día.'));render()}
+// La lista empieza vacía cada día
+const roll=()=>{if(store&&today()!==day){day=today();watch()}};setInterval(roll,60000);addEventListener('visibilitychange',roll);
+
+async function start(d){if(d?.n)$('who').value=d.n;render();
+ if(FIREBASE_URL)store=firebase(FIREBASE_URL);
+ else if(window.claude?.use){let db=null;try{db=await window.claude.use('db')}catch{}if(db)store=claudeDb(db)}
+ if(!store){say(window.claude?.use?'Inicia sesión en Claude para ver los turnos.':'Falta conectar la base de datos: los turnos todavía no se guardan.');return}
+ watch();if(d?.e)setTimeout(()=>edit(d.e.id,d.e),900)}
+window.claude?.hot?.snapshot?.(()=>({n:$('who').value,e:$('dlg').open?{id:spec,n:$('en').value,p:$('ep').value}:null}));
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
